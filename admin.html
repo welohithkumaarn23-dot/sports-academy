@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sports Academy - Admin</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23fff' stroke='%234b3fe0' stroke-width='4'/><path d='M32 4v56M4 32h56' stroke='%234b3fe0' stroke-width='4'/></svg>">
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-user-shield"></i> Admin Panel</h1>
+        <div class="header-controls">
+            <span class="user-info">Administrator</span>
+            <a href="admin-bookings.html" class="btn btn-outline"><i class="fas fa-receipt"></i> Bookings</a>
+            <button onclick="logout()" class="danger"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <h2 class="section-title">Manage Resources</h2>
+        <div class="grid">
+            <div class="card" id="add-tournament">
+                <h3 style="margin-top: 0; color: var(--primary-color);"><i class="fas fa-trophy"></i> Add Tournament</h3>
+                <form id="add-tournament-form">
+                    <div class="form-group">
+                        <label>Tournament Name</label>
+                        <input type="text" id="t-name" required placeholder="e.g. District Badminton Championship">
+                    </div>
+                    <div class="form-group">
+                        <label>Sport Name</label>
+                        <input type="text" id="t-sport" required placeholder="e.g. Badminton">
+                    </div>
+                    <div style="display:flex; gap:1rem;">
+                        <div class="form-group" style="flex:1;">
+                            <label>Start Date</label>
+                            <input type="date" id="t-start" required>
+                        </div>
+                        <div class="form-group" style="flex:1;">
+                            <label>End Date</label>
+                            <input type="date" id="t-end" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" id="t-location" placeholder="Venue">
+                    </div>
+                    <div class="form-group">
+                        <label>Registration Deadline</label>
+                        <input type="date" id="t-deadline" placeholder="YYYY-MM-DD">
+                    </div>
+                    <div class="form-group">
+                        <label>Image URL (one photo)</label>
+                        <input type="text" id="t-image" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" id="t-desc" placeholder="Brief details">
+                    </div>
+                    <button type="submit" class="secondary" style="width: 100%;">Create Tournament</button>
+                </form>
+            </div>
+            <div class="card" id="add-sport">
+                <h3 style="margin-top: 0; color: var(--primary-color);"><i class="fas fa-plus-circle"></i> Add New Sport</h3>
+                <form id="add-sport-form">
+                    <div class="form-group">
+                        <label>Sport Name</label>
+                        <input type="text" id="sport-name" required placeholder="e.g. Swimming">
+                    </div>
+                    <div class="form-group">
+                        <label>Image URL (optional)</label>
+                        <input type="text" id="sport-image" placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" id="sport-desc" placeholder="Brief details">
+                    </div>
+                    <button type="submit" style="width: 100%;">Add Sport</button>
+                </form>
+            </div>
+
+            <div class="card" id="add-slot">
+                <h3 style="margin-top: 0; color: var(--primary-color);"><i class="fas fa-clock"></i> Add Slot Template</h3>
+                <form id="add-slot-form">
+                    <div class="form-group">
+                        <label>Select Sport</label>
+                        <select id="sport-select" required></select>
+                    </div>
+                    <div id="gym-plan-container" class="form-group" style="display:none;">
+                        <label>Gym Membership Plan</label>
+                        <select id="gym-plan">
+                            <option value="monthly">Monthly</option>
+                            <option value="quarterly">Quarterly</option>
+                            <option value="half_yearly">Half-yearly</option>
+                            <option value="yearly">Yearly</option>
+                        </select>
+                    </div>
+                    <div id="gym-price-container" class="form-group" style="display:none;">
+                        <label>Membership Price</label>
+                        <input type="number" id="gym-price" placeholder="e.g. 1000">
+                    </div>
+                    <div id="time-row" style="display: flex; gap: 1rem;">
+                        <div class="form-group" style="flex: 1;">
+                            <label>Start Time</label>
+                            <input type="time" id="start-time" required>
+                        </div>
+                        <div class="form-group" style="flex: 1;">
+                            <label>End Time</label>
+                            <input type="time" id="end-time" required>
+                        </div>
+                    </div>
+                    <div id="price-group" class="form-group">
+                        <label>Price</label>
+                        <input type="number" id="price" required placeholder="e.g. 500">
+                    </div>
+                    <button type="submit" class="secondary" style="width: 100%;">Add Slot</button>
+                </form>
+            </div>
+            <div class="card" id="manage-tournaments">
+                <h3 style="margin-top: 0; color: var(--primary-color);"><i class="fas fa-trophy"></i> Manage Tournaments</h3>
+                <div id="tournaments-list"></div>
+            </div>
+            <div class="card" id="existing-slots">
+                <h3 style="margin-top: 0; color: var(--primary-color);"><i class="fas fa-list"></i> Existing Slots</h3>
+                <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+                    <label style="min-width:80px;">Sport</label>
+                    <select id="slot-filter-sport" style="flex:1;"></select>
+                </div>
+                <div id="slots-simple-list"></div>
+            </div>
+            <div class="card" id="manage-sports">
+                <h3 style="margin-top: 0; color: var(--primary-color);"><i class="fas fa-dumbbell"></i> Manage Sports</h3>
+                <div id="sports-manage-list"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const user = checkAuth();
+        if (user.role !== 'admin') {
+            window.location.href = 'dashboard.html';
+        }
+
+        async function loadSportsForSelect() {
+            const sports = (getMockData().sports || []);
+            const select = document.getElementById('sport-select');
+            select.innerHTML = sports.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+            const filterSel = document.getElementById('slot-filter-sport');
+            if (filterSel) {
+                filterSel.innerHTML = sports.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+                filterSel.addEventListener('change', renderSlotsSimple);
+            }
+            if (select) {
+                select.addEventListener('change', toggleSlotFormMode);
+                toggleSlotFormMode();
+            }
+        }
+
+        document.getElementById('add-tournament-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const payload = {
+                name: document.getElementById('t-name').value.trim(),
+                sport_name: document.getElementById('t-sport').value.trim(),
+                start_date: document.getElementById('t-start').value,
+                end_date: document.getElementById('t-end').value,
+                location: document.getElementById('t-location').value.trim(),
+                registration_deadline: document.getElementById('t-deadline').value,
+                image_url: document.getElementById('t-image').value.trim(),
+                description: document.getElementById('t-desc').value.trim()
+            };
+            const data = getMockData();
+            const nextId = (data.tournaments[data.tournaments.length - 1]?.id || 0) + 1;
+            data.tournaments.push({ id: nextId, ...payload });
+            saveMockData(data);
+            alert('Tournament added successfully');
+            e.target.reset();
+        });
+
+        document.getElementById('add-sport-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('sport-name').value;
+            const image = document.getElementById('sport-image').value;
+            const desc = document.getElementById('sport-desc').value;
+            
+            const data = getMockData();
+            const nextId = (data.sports[data.sports.length - 1]?.id || 0) + 1;
+            data.sports.push({ id: nextId, name, image_url: image, description: desc });
+            saveMockData(data);
+            generateSlotsForSport(nextId, 300);
+            alert('Sport added successfully');
+            loadSportsForSelect();
+            renderSlotsSimple();
+            if (typeof renderSportsManage === 'function') renderSportsManage();
+            e.target.reset();
+        });
+
+        function toggleSlotFormMode() {
+            const data = getMockData();
+            const sportId = parseInt(document.getElementById('sport-select').value, 10);
+            const sport = (data.sports || []).find(s => s.id === sportId);
+            const isGym = sport && String(sport.name).toLowerCase() === 'gym';
+            const timeRow = document.getElementById('time-row');
+            const priceGroup = document.getElementById('price-group');
+            const gymPlan = document.getElementById('gym-plan-container');
+            const gymPrice = document.getElementById('gym-price-container');
+            const startEl = document.getElementById('start-time');
+            const endEl = document.getElementById('end-time');
+            const priceEl = document.getElementById('price');
+            const gymPriceEl = document.getElementById('gym-price');
+            if (timeRow) timeRow.style.display = isGym ? 'none' : 'flex';
+            if (priceGroup) priceGroup.style.display = isGym ? 'none' : 'block';
+            if (gymPlan) gymPlan.style.display = isGym ? 'block' : 'none';
+            if (gymPrice) gymPrice.style.display = isGym ? 'block' : 'none';
+            if (startEl) { startEl.required = !isGym; startEl.disabled = isGym; }
+            if (endEl) { endEl.required = !isGym; endEl.disabled = isGym; }
+            if (priceEl) { priceEl.required = !isGym; priceEl.disabled = isGym; }
+            if (gymPriceEl) { gymPriceEl.required = isGym; gymPriceEl.disabled = !isGym; }
+        }
+
+        document.getElementById('add-slot-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const sportId = document.getElementById('sport-select').value;
+            const start = document.getElementById('start-time').value;
+            const end = document.getElementById('end-time').value;
+            const price = document.getElementById('price').value;
+            const data = getMockData();
+            const sport = (data.sports || []).find(s => s.id === parseInt(sportId, 10));
+            const isGym = sport && String(sport.name).toLowerCase() === 'gym';
+
+            if (isGym) {
+                const plan = document.getElementById('gym-plan').value;
+                const mprice = parseFloat(document.getElementById('gym-price').value);
+                const mems = data.memberships || {};
+                const sid = parseInt(sportId, 10);
+                mems[sid] = { ...(mems[sid] || {}), [plan]: mprice };
+                data.memberships = mems;
+                saveMockData(data);
+                alert('Gym membership updated');
+                if (typeof renderSportsManage === 'function') renderSportsManage();
+                e.target.reset();
+                toggleSlotFormMode();
+            } else {
+                const nextId = (data.slots[data.slots.length - 1]?.id || 0) + 1;
+                data.slots.push({ 
+                    id: nextId, 
+                    sport_id: parseInt(sportId, 10), 
+                    start_time: start, 
+                    end_time: end, 
+                    price: parseFloat(price) 
+                });
+                saveMockData(data);
+                alert('Slot added successfully');
+                e.target.reset();
+            }
+        });
+
+        function renderSlotsSimple() {
+            const data = getMockData();
+            const div = document.getElementById('slots-simple-list');
+            const filterSel = document.getElementById('slot-filter-sport');
+            const sportId = filterSel ? parseInt(filterSel.value || (data.sports[0]?.id || 0), 10) : (data.sports[0]?.id || 0);
+            const slots = (data.slots || []).filter(s => s.sport_id === sportId);
+            if (!slots || slots.length === 0) {
+                div.innerHTML = '<p>No slots</p>';
+                return;
+            }
+            div.innerHTML = `
+                <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:8px;">
+                    ${slots.map(s => `
+                        <div class="card slot-chip" data-id="${s.id}" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px;">
+                            <div>
+                                <div style="font-weight:600;">${s.start_time.slice(0,5)} - ${s.end_time.slice(0,5)}</div>
+                                <div style="color:var(--text-light);">₹${s.price}</div>
+                            </div>
+                            <div style="display:flex; gap:6px;">
+                                <button class="secondary edit-slot" style="padding:4px 8px;"><i class="fas fa-pen"></i></button>
+                                <button class="danger delete-slot" style="padding:4px 8px;"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            bindSlotActionsSimple();
+        }
+
+        function bindSlotActionsSimple() {
+            document.querySelectorAll('#slots-simple-list .edit-slot').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chip = btn.closest('.slot-chip');
+                    const id = parseInt(chip.getAttribute('data-id'), 10);
+                    const data = getMockData();
+                    const s = data.slots.find(sl => sl.id === id);
+                    const sports = data.sports || [];
+                    chip.innerHTML = `
+                        <div style="display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:8px; flex:1;">
+                            <select class="slot-sport">${sports.map(sp => `<option value="${sp.id}" ${sp.id===s.sport_id?'selected':''}>${sp.name}</option>`).join('')}</select>
+                            <input class="slot-price" type="number" value="${s.price}" />
+                            <input class="slot-start" type="time" value="${s.start_time.slice(0,5)}" />
+                            <input class="slot-end" type="time" value="${s.end_time.slice(0,5)}" />
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button class="secondary save-slot" style="padding:4px 8px;">Save</button>
+                            <button class="secondary cancel-slot" style="padding:4px 8px;">Cancel</button>
+                        </div>
+                    `;
+                    chip.querySelector('.save-slot').addEventListener('click', () => {
+                        const sportId = parseInt(chip.querySelector('.slot-sport').value, 10);
+                        const start = chip.querySelector('.slot-start').value;
+                        const end = chip.querySelector('.slot-end').value;
+                        const price = parseFloat(chip.querySelector('.slot-price').value);
+                        const d = getMockData();
+                        const idx = d.slots.findIndex(sl => sl.id === id);
+                        if (idx >= 0) {
+                            d.slots[idx] = { ...d.slots[idx], sport_id: sportId, start_time: start, end_time: end, price };
+                            saveMockData(d);
+                            renderSlotsSimple();
+                        }
+                    });
+                    chip.querySelector('.cancel-slot').addEventListener('click', () => {
+                        renderSlotsSimple();
+                    });
+                });
+            });
+            document.querySelectorAll('#slots-simple-list .delete-slot').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chip = btn.closest('.slot-chip');
+                    const id = parseInt(chip.getAttribute('data-id'), 10);
+                    if (!confirm('Delete slot?')) return;
+                    const data = getMockData();
+                    data.slots = data.slots.filter(sl => sl.id !== id);
+                    saveMockData(data);
+                    renderSlotsSimple();
+                });
+            });
+        }
+
+        function renderTournaments() {
+            const data = getMockData();
+            const div = document.getElementById('tournaments-list');
+            if (!data.tournaments || data.tournaments.length === 0) {
+                div.innerHTML = '<p>No tournaments</p>';
+                return;
+            }
+            div.innerHTML = `
+                <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:8px;">
+                    ${data.tournaments.map(t => `
+                        <div class="card t-chip" data-id="${t.id}" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px;">
+                            <div>
+                                <div style="font-weight:600;">${t.name || ''}</div>
+                                <div style="color:var(--text-light);">${t.sport_name || ''} • ${(t.start_date || '')} - ${(t.end_date || '')}</div>
+                            </div>
+                            <div style="display:flex; gap:6px;">
+                                <button class="secondary edit-tournament" style="padding:4px 8px;"><i class="fas fa-pen"></i></button>
+                                <button class="danger delete-tournament" data-id="${t.id}" style="padding:4px 8px;"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            bindTournamentActions();
+        }
+
+        function bindTournamentActions() {
+            document.querySelectorAll('.edit-tournament').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chip = btn.closest('.t-chip');
+                    const id = parseInt(chip.getAttribute('data-id'), 10);
+                    const data = getMockData();
+                    const t = data.tournaments.find(tt => tt.id === id) || {};
+                    chip.innerHTML = `
+                        <div style="display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:8px; flex:1;">
+                            <input class="t-name" type="text" value="${t.name || ''}" placeholder="Name" />
+                            <input class="t-sport" type="text" value="${t.sport_name || ''}" placeholder="Sport" />
+                            <input class="t-start" type="date" value="${t.start_date || ''}" />
+                            <input class="t-end" type="date" value="${t.end_date || ''}" />
+                            <input class="t-location" type="text" value="${t.location || ''}" placeholder="Location" />
+                            <input class="t-deadline" type="date" value="${t.registration_deadline || ''}" />
+                            <input class="t-image" type="text" value="${t.image_url || ''}" placeholder="Image URL" />
+                            <input class="t-desc" type="text" value="${t.description || ''}" placeholder="Description" />
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button class="secondary save-tournament" style="padding:4px 8px;">Save</button>
+                            <button class="secondary cancel-tournament" style="padding:4px 8px;">Cancel</button>
+                        </div>
+                    `;
+                    chip.querySelector('.save-tournament').addEventListener('click', () => {
+                        const d = getMockData();
+                        const idx = d.tournaments.findIndex(tt => tt.id === id);
+                        if (idx >= 0) {
+                            const cont = chip;
+                            const base = d.tournaments[idx];
+                            d.tournaments[idx] = {
+                                ...base,
+                                name: cont.querySelector('.t-name').value,
+                                sport_name: cont.querySelector('.t-sport').value,
+                                start_date: cont.querySelector('.t-start').value,
+                                end_date: cont.querySelector('.t-end').value,
+                                location: cont.querySelector('.t-location').value,
+                                registration_deadline: cont.querySelector('.t-deadline').value,
+                                image_url: cont.querySelector('.t-image').value,
+                                description: cont.querySelector('.t-desc').value
+                            };
+                            saveMockData(d);
+                            renderTournaments();
+                        }
+                    });
+                    chip.querySelector('.cancel-tournament').addEventListener('click', () => {
+                        renderTournaments();
+                    });
+                });
+            });
+            document.querySelectorAll('.delete-tournament').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = parseInt(btn.getAttribute('data-id'), 10);
+                    if (!confirm('Delete tournament?')) return;
+                    const data = getMockData();
+                    data.tournaments = data.tournaments.filter(t => t.id !== id);
+                    saveMockData(data);
+                    renderTournaments();
+                });
+            });
+        }
+
+        function renderSportsManage() {
+            const data = getMockData();
+            const div = document.getElementById('sports-manage-list');
+            const memberships = data.memberships || {};
+            if (!data.sports || data.sports.length === 0) {
+                div.innerHTML = '<p>No sports</p>';
+                return;
+            }
+            div.innerHTML = `
+                <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap:8px;">
+                    ${(data.sports || []).map(s => {
+                        const m = memberships[s.id] || {};
+                        return `
+                        <div class="card sp-chip" data-id="${s.id}" style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px;">
+                            <div>
+                                <div style="font-weight:600;">${s.name || ''}</div>
+                                <div style="color:var(--text-light);">${s.description || ''}</div>
+                            </div>
+                            <div style="display:flex; gap:6px;">
+                                <button class="secondary edit-sport" style="padding:4px 8px;"><i class="fas fa-pen"></i></button>
+                                <button class="danger delete-sport" data-id="${s.id}" style="padding:4px 8px;"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+            bindSportsActions();
+        }
+
+        function bindSportsActions() {
+            document.querySelectorAll('#sports-manage-list .edit-sport').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const chip = btn.closest('.sp-chip');
+                    const id = parseInt(chip.getAttribute('data-id'), 10);
+                    const data = getMockData();
+                    const s = data.sports.find(ss => ss.id === id) || {};
+                    const memberships = data.memberships || {};
+                    const m = memberships[id] || {};
+                    chip.innerHTML = `
+                        <div style="display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:8px; flex:1;">
+                            <input class="sp-name" type="text" value="${s.name || ''}" placeholder="Name" />
+                            <input class="sp-image" type="text" value="${s.image_url || ''}" placeholder="Image URL" />
+                            <input class="sp-desc" type="text" value="${s.description || ''}" placeholder="Description" />
+                            ${String(s.name || '').toLowerCase() === 'gym' ? `
+                                <input class="sp-monthly" type="number" value="${m.monthly || ''}" placeholder="Monthly (Gym)" />
+                                <input class="sp-yearly" type="number" value="${m.yearly || ''}" placeholder="Yearly (Gym)" />
+                            ` : ''}
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button class="secondary save-sport" style="padding:4px 8px;">Save</button>
+                            <button class="secondary cancel-sport" style="padding:4px 8px;">Cancel</button>
+                        </div>
+                    `;
+                    chip.querySelector('.save-sport').addEventListener('click', () => {
+                        const d = getMockData();
+                        const idx = d.sports.findIndex(ss => ss.id === id);
+                        if (idx >= 0) {
+                            const base = d.sports[idx];
+                            d.sports[idx] = {
+                                ...base,
+                                name: chip.querySelector('.sp-name').value,
+                                image_url: chip.querySelector('.sp-image').value,
+                                description: chip.querySelector('.sp-desc').value
+                            };
+                            if (String(d.sports[idx].name || '').toLowerCase() === 'gym') {
+                                const monthlyEl = chip.querySelector('.sp-monthly');
+                                const yearlyEl = chip.querySelector('.sp-yearly');
+                                const mems = d.memberships || {};
+                                mems[id] = {
+                                    monthly: monthlyEl ? parseFloat(monthlyEl.value) : (mems[id]?.monthly || 0),
+                                    yearly: yearlyEl ? parseFloat(yearlyEl.value) : (mems[id]?.yearly || 0)
+                                };
+                                d.memberships = mems;
+                            }
+                            saveMockData(d);
+                            renderSportsManage();
+                            renderSlotsSimple();
+                            loadSportsForSelect();
+                        }
+                    });
+                    chip.querySelector('.cancel-sport').addEventListener('click', () => {
+                        renderSportsManage();
+                    });
+                });
+            });
+            document.querySelectorAll('#sports-manage-list .delete-sport').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = parseInt(btn.getAttribute('data-id'), 10);
+                    if (!confirm('Delete sport?')) return;
+                    const data = getMockData();
+                    data.sports = (data.sports || []).filter(s => s.id !== id);
+                    data.slots = (data.slots || []).filter(sl => sl.sport_id !== id);
+                    saveMockData(data);
+                    renderSportsManage();
+                    renderSlotsSimple();
+                    loadSportsForSelect();
+                });
+            });
+        }
+
+        loadSportsForSelect();
+        renderSlotsSimple();
+        renderTournaments();
+        renderSportsManage();
+    </script>
+</body>
+</html>

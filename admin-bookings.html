@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Customer Bookings</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='28' fill='%23fff' stroke='%234b3fe0' stroke-width='4'/><path d='M32 4v56M4 32h56' stroke='%234b3fe0' stroke-width='4'/></svg>">
+</head>
+<body>
+    <header>
+        <h1><i class="fas fa-receipt"></i> Admin Bookings</h1>
+        <div class="header-controls">
+            <a href="admin.html" class="btn btn-outline"><i class="fas fa-user-shield"></i> Admin</a>
+            <button onclick="logout()" class="danger"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card centered">
+            <h2 style="margin-top:0;">Customer Bookings</h2>
+            <div class="form-group" style="display:flex; gap:1rem; align-items:center; flex-wrap:wrap;">
+                <label for="month-filter" style="min-width:140px;"><i class="far fa-calendar"></i> Filter by Month</label>
+                <input type="month" id="month-filter" style="max-width:220px;">
+                <button class="secondary" id="refresh-btn">Archive >30 days</button>
+            </div>
+            <h3 style="margin-top:1rem;">Active Bookings</h3>
+            <div id="admin-bookings-grid" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;"></div>
+            <h3 style="margin-top:1.5rem;">Archived Bookings</h3>
+            <div id="archived-bookings-grid" class="grid" style="grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        const admin = checkAuth('admin');
+        function renderBookings() {
+            const data = getMockData();
+            const container = document.getElementById('admin-bookings-grid');
+            const month = document.getElementById('month-filter').value;
+            let bookings = data.bookings || [];
+            if (month) bookings = bookings.filter(b => (b.booking_date || '').startsWith(month));
+            if (bookings.length === 0) {
+                container.innerHTML = '<div class="card"><p>No bookings</p></div>';
+                return;
+            }
+            container.innerHTML = bookings.map(b => `
+                <div class="card booking-card" data-id="${b.id}">
+                    <div class="form-group"><label>Customer</label><input type="text" value="${b.user_name || ''}"/></div>
+                    <div class="form-group"><label>Phone</label><input type="text" value="${b.user_mobile || ''}"/></div>
+                    <div class="form-group"><label>Sport</label><input type="text" value="${b.sport_name || ''}"/></div>
+                    <div class="form-group"><label>Date</label><input type="date" value="${b.booking_date || ''}"/></div>
+                    <div style="display:flex; gap:8px;">
+                        <div class="form-group" style="flex:1;"><label>Start</label><input type="time" value="${(b.start_time || '').slice(0,5)}"/></div>
+                        <div class="form-group" style="flex:1;"><label>End</label><input type="time" value="${(b.end_time || '').slice(0,5)}"/></div>
+                    </div>
+                    <div class="form-group"><label>Price/Paid</label><input type="number" value="${b.paid_amount || b.price || 0}"/></div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="secondary save-btn" style="flex:1;">Save</button>
+                        <button class="danger delete-btn" style="flex:1;">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+            bindRowActions();
+        }
+        function bindRowActions() {
+            document.querySelectorAll('.booking-card .save-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const card = btn.closest('.booking-card');
+                    const id = parseInt(card.getAttribute('data-id'), 10);
+                    const inputs = card.querySelectorAll('input');
+                    const [user_name, user_mobile, sport_name, booking_date, start_time, end_time, price] = Array.from(inputs).map(i => i.value);
+                    const data = getMockData();
+                    const idx = (data.bookings || []).findIndex(b => b.id === id);
+                    if (idx >= 0) {
+                        const original = data.bookings[idx];
+                        data.bookings[idx] = {
+                            ...original,
+                            user_name,
+                            user_mobile,
+                            sport_name,
+                            booking_date,
+                            start_time: start_time.length === 5 ? start_time : original.start_time,
+                            end_time: end_time.length === 5 ? end_time : original.end_time,
+                            price: parseFloat(price) || original.price
+                        };
+                        saveMockData(data);
+                        renderBookings();
+                    }
+                });
+            });
+            document.querySelectorAll('.booking-card .delete-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const card = btn.closest('.booking-card');
+                    const id = parseInt(card.getAttribute('data-id'), 10);
+                    if (!confirm('Delete this booking?')) return;
+                    const data = getMockData();
+                    data.bookings = (data.bookings || []).filter(b => b.id !== id);
+                    saveMockData(data);
+                    renderBookings();
+                });
+            });
+        }
+        function renderArchived() {
+            const data = getMockData();
+            const container = document.getElementById('archived-bookings-grid');
+            const month = document.getElementById('month-filter').value;
+            let bookings = data.archivedBookings || [];
+            if (month) bookings = bookings.filter(b => (b.booking_date || '').startsWith(month));
+            if (bookings.length === 0) {
+                container.innerHTML = '<div class="card"><p>No archived bookings</p></div>';
+                return;
+            }
+            container.innerHTML = bookings.map(b => `
+                <div class="card archived-card" data-id="${b.id}">
+                    <div class="form-group"><label>Customer</label><input type="text" value="${b.user_name || ''}" disabled/></div>
+                    <div class="form-group"><label>Phone</label><input type="text" value="${b.user_mobile || ''}" disabled/></div>
+                    <div class="form-group"><label>Sport</label><input type="text" value="${b.sport_name || ''}" disabled/></div>
+                    <div class="form-group"><label>Date</label><input type="date" value="${b.booking_date || ''}" disabled/></div>
+                    <div style="display:flex; gap:8px;">
+                        <div class="form-group" style="flex:1;"><label>Start</label><input type="time" value="${(b.start_time || '').slice(0,5)}" disabled/></div>
+                        <div class="form-group" style="flex:1;"><label>End</label><input type="time" value="${(b.end_time || '').slice(0,5)}" disabled/></div>
+                    </div>
+                    <div class="form-group"><label>Price</label><input type="number" value="${b.price || 0}" disabled/></div>
+                    <div style="display:flex; gap:8px;">
+                        <button class="secondary restore-btn" style="flex:1;">Restore</button>
+                        <button class="danger purge-btn" style="flex:1;">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+            bindArchivedActions();
+        }
+        function bindArchivedActions() {
+            document.querySelectorAll('.archived-card .restore-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const card = btn.closest('.archived-card');
+                    const id = parseInt(card.getAttribute('data-id'), 10);
+                    const data = getMockData();
+                    const idx = (data.archivedBookings || []).findIndex(b => b.id === id);
+                    if (idx >= 0) {
+                        const b = data.archivedBookings[idx];
+                        data.bookings = [...(data.bookings || []), b];
+                        data.archivedBookings = data.archivedBookings.filter(x => x.id !== id);
+                        saveMockData(data);
+                        renderBookings();
+                        renderArchived();
+                    }
+                });
+            });
+            document.querySelectorAll('.archived-card .purge-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const card = btn.closest('.archived-card');
+                    const id = parseInt(card.getAttribute('data-id'), 10);
+                    if (!confirm('Delete archived booking?')) return;
+                    const data = getMockData();
+                    data.archivedBookings = (data.archivedBookings || []).filter(b => b.id !== id);
+                    saveMockData(data);
+                    renderArchived();
+                });
+            });
+        }
+        document.getElementById('month-filter').addEventListener('change', () => { renderBookings(); renderArchived(); });
+        document.getElementById('refresh-btn').addEventListener('click', () => { cleanOldBookings(30); renderBookings(); renderArchived(); });
+        cleanOldBookings(30);
+        renderBookings();
+        renderArchived();
+    </script>
+</body>
+</html>

@@ -1,0 +1,494 @@
+<!DOCTYPE html> 
+<html lang="en"> 
+<head> 
+    <meta charset="UTF-8"> 
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>Sports Academy - Dashboard</title> 
+    <link rel="stylesheet" href="style.css"> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"> 
+</head> 
+<body> 
+    <header> 
+        <h1><i class="fas fa-running"></i> Sports Academy</h1> 
+        <div class="header-controls"> 
+            <span id="user-name" class="user-info"></span> 
+            <button onclick="logout()" class="danger"><i class="fas fa-sign-out-alt"></i> Logout</button> 
+        </div> 
+    </header> 
+ 
+    <nav class="nav-bar">
+        <div class="nav-inner">
+            <a class="nav-link" href="index.html">Home</a>
+            <a class="nav-link" href="turfs.html">Turfs</a>
+            <a class="nav-link" href="tournaments.html">Tournaments</a>
+            <a class="nav-link" href="contact.html">Contact</a>
+            <a class="nav-link active" href="dashboard.html">Dashboard</a>
+        </div>
+    </nav>
+
+    <div class="container"> 
+        <h2 class="section-title">Available Sports</h2> 
+        <div id="sports-grid" class="grid"> 
+            <!-- Sports will be loaded here --> 
+        </div> 
+ 
+        <div id="booking-section" class="card hidden mt-2"> 
+            <h3 id="selected-sport-name" style="margin-top: 0; color: var(--primary-color);">Select Slots</h3> 
+            <div class="form-group"> 
+                <label><i class="far fa-calendar-alt"></i> Select Date:</label> 
+                <input type="date" id="booking-date" style="max-width: 300px;"> 
+            </div> 
+            <div id="slots-grid" class="slot-grid"> 
+                <!-- Slots will be loaded here --> 
+            </div> 
+        </div> 
+ 
+        <h2 class="section-title mt-2">Your Bookings</h2> 
+        <div class="form-group" style="display:flex; gap:1rem; align-items:center;">
+            <label for="cust-month-filter"><i class="far fa-calendar"></i> Filter by Month</label>
+            <input type="month" id="cust-month-filter" style="max-width:200px;">
+        </div>
+        <div id="bookings-list" class="grid"> 
+            <!-- User bookings will be loaded here --> 
+        </div> 
+    </div> 
+ 
+    <!-- Payment Modal --> 
+    <div id="payment-modal" class="modal-overlay hidden"> 
+        <div class="modal-content card" style="max-width: 500px;"> 
+            <h2 style="text-align: center; color: var(--primary-color);">Payment Gateway</h2> 
+            <div class="payment-form"> 
+                 <div id="guest-details" class="hidden"> 
+                    <div class="form-group"> 
+                        <label>Name</label> 
+                        <input type="text" id="guest-name" placeholder="Enter your name"> 
+                    </div> 
+                    <div class="form-group"> 
+                        <label>Mobile Number</label> 
+                        <input type="tel" id="guest-mobile" placeholder="Enter mobile number"> 
+                    </div> 
+                 </div> 
+                 <div class="form-group" style="background:rgba(65, 105, 225, 0.1); padding:0.75rem; border-radius:8px;"> 
+                     <div style="display:flex; justify-content:space-between; font-weight:600;"> 
+                         <span>Total Price</span> 
+                         <span>₹<span id="total-amount">0</span></span> 
+                     </div> 
+                     <small style="display:block; color:var(--text-light); margin-top:6px;"> 
+                         Pay any advance amount up to the total. Balance is auto-calculated. 
+                     </small> 
+                 </div> 
+                <div class="form-group"> 
+                    <label>Card Number</label> 
+                    <input type="text" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="19"> 
+                </div> 
+                <div class="row" style="display: flex; gap: 10px;"> 
+                    <div class="form-group" style="flex: 1;"> 
+                        <label>Expiry</label> 
+                        <input type="text" placeholder="MM/YY" maxlength="5"> 
+                    </div> 
+                    <div class="form-group" style="flex: 1;"> 
+                        <label>CVV</label> 
+                        <input type="password" placeholder="123" maxlength="3"> 
+                    </div> 
+                </div> 
+                <div class="form-group"> 
+                     <label>Advance Amount to Pay</label> 
+                     <input type="number" id="pay-amount" min="1" step="1" placeholder="Enter advance" style="font-weight: bold;"> 
+                     <small style="color:var(--text-light)">Must be ≤ total price</small> 
+                </div> 
+                <button id="pay-btn" style="width: 100%;">Pay Now</button> 
+                <button class="secondary" style="width: 100%; margin-top: 10px;" onclick="document.getElementById('payment-modal').classList.add('hidden')">Cancel</button> 
+            </div> 
+        </div> 
+    </div> 
+ 
+    <!-- Bill Modal --> 
+    <div id="bill-modal" class="modal-overlay hidden"> 
+        <div class="modal-content card" style="max-width: 520px;"> 
+            <div class="bill-header" style="text-align: center; border-bottom: 2px dashed #ccc; padding-bottom: 1rem; margin-bottom: 1rem;"> 
+                <h2 style="color: var(--secondary-color); margin: 0;"><i class="fas fa-check-circle"></i> Booking Confirmed</h2> 
+                <p style="color: var(--text-light);">Sports Academy Receipt</p> 
+            </div> 
+            <div style="display:flex; justify-content:center; align-items:center;"> 
+                <img id="bill-image" alt="Receipt Image" style="width:100%; border:1px solid #eee; border-radius:8px;" /> 
+            </div> 
+            <div class="bill-footer" style="text-align: center; margin-top: 1.5rem; border-top: 2px dashed #ccc; padding-top: 1rem;"> 
+                 <a id="download-bill" class="secondary cta-btn" style="display:block; width: 100%; margin-bottom:10px; text-decoration:none;" download="receipt.png">Download Receipt Image</a> 
+                 <p style="font-size: 0.9rem; color: var(--text-light);">Click below to open WhatsApp with your receipt</p> 
+                 <button class="secondary" style="width: 100%; margin-bottom:10px;" onclick="resendWhatsApp()">Open WhatsApp</button> 
+                <button onclick="window.location.reload()" style="width: 100%;">Close</button> 
+            </div> 
+        </div> 
+    </div> 
+ 
+    <script src="script.js"></script> 
+    <script> 
+        // Check if user is logged in, but don't redirect if not 
+        const user = JSON.parse(localStorage.getItem('user'));
+        const userNameSpan = document.getElementById('user-name');
+        
+        if (user) {
+            userNameSpan.textContent = `Welcome, ${user.name}`;
+        } else {
+            userNameSpan.textContent = 'Welcome, Guest';
+        }
+
+        let selectedSport = null;
+        let selectedSlot = null;
+        let currentBooking = null; // To store booking details for bill generation
+        let lastReceiptDetails = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSports();
+            cleanOldBookings(30);
+            loadUserBookings();
+            
+            // Set date input min to today
+            const dateInput = document.getElementById('booking-date');
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.min = today;
+            dateInput.value = today;
+
+            // Date change listener
+            dateInput.addEventListener('change', () => {
+                if (selectedSport) {
+                    loadSlots(selectedSport.id, dateInput.value);
+                }
+            });
+
+            // Handle URL params (redirect from Turfs page)
+            const urlParams = new URLSearchParams(window.location.search);
+            const sportIdParam = urlParams.get('sportId');
+            if (sportIdParam) {
+                // We need to wait for sports to load, or just fetch directly
+                // Simple timeout to ensure data is ready or use async init
+                setTimeout(() => {
+                    selectSport(parseInt(sportIdParam));
+                }, 100);
+            }
+        });
+
+        function loadSports() {
+            const desired = ['Cricket','Badminton','Football','Tennis','Pickleball','Swimming Pool','Gym'];
+            const data = getMockData();
+            let changed = false;
+            desired.forEach(name => {
+                if (!(data.sports || []).some(s => s.name === name)) {
+                    const nextId = (data.sports[data.sports.length - 1]?.id || 0) + 1;
+                    data.sports.push({ id: nextId, name });
+                    changed = true;
+                }
+            });
+            if (changed) saveMockData(data);
+            const grid = document.getElementById('sports-grid');
+            grid.innerHTML = desired.map(name => {
+                const sport = (data.sports || []).find(s => s.name === name);
+                if (!sport) return '';
+                return `
+                <div class="card sport-card" onclick="selectSport(${sport.id})" style="cursor:pointer;">
+                    <h3>${sport.name}</h3>
+                    <p style="color: var(--text-light);">Click to view slots</p>
+                </div>
+                `;
+            }).join('');
+        }
+
+        function selectSport(sportId) {
+            const data = getMockData();
+            selectedSport = data.sports.find(s => s.id === sportId);
+            
+            if (!selectedSport) return;
+
+            // Update UI
+            document.getElementById('selected-sport-name').textContent = `Select Slots for ${selectedSport.name}`;
+            document.getElementById('booking-section').classList.remove('hidden');
+            
+            // Scroll to booking section
+            document.getElementById('booking-section').scrollIntoView({ behavior: 'smooth' });
+
+            // Load slots for today or selected date
+            const date = document.getElementById('booking-date').value;
+            loadSlots(sportId, date);
+        }
+
+        function loadSlots(sportId, date) {
+            const data = getMockData();
+            const slotsGrid = document.getElementById('slots-grid');
+            const baseSlots = (data.slots || []).filter(s => s.sport_id === sportId);
+            const existingBookings = (data.bookings || []).filter(b => 
+                b.sport_name === selectedSport.name && 
+                b.booking_date === date
+            );
+            let html = '';
+            if (selectedSport && selectedSport.name.toLowerCase() === 'gym') {
+                const m = (data.memberships || {})[selectedSport.id] || {};
+                const plans = [
+                    { key: 'monthly', label: 'Monthly' },
+                    { key: 'quarterly', label: 'Quarterly' },
+                    { key: 'half_yearly', label: 'Half-yearly' },
+                    { key: 'yearly', label: 'Yearly' },
+                ];
+                plans.forEach(p => {
+                    if (m[p.key] != null) {
+                        html += `
+                            <div class="slot-card" onclick="openPaymentModal(-1, 'Membership', '${p.label}', ${m[p.key] || 0})">
+                                <div class="slot-time">${p.label} Membership</div>
+                                <div class="slot-price">₹${m[p.key] || 0}</div>
+                            </div>
+                        `;
+                    }
+                });
+            }
+            if (baseSlots.length === 0) {
+                slotsGrid.innerHTML = html || '<p>No slots available for this sport.</p>';
+                return;
+            }
+            html += baseSlots.map(slot => {
+                const isBooked = existingBookings.some(b => b.start_time === slot.start_time);
+                if (isBooked) return '';
+                return `
+                    <div class="slot-card" onclick="openPaymentModal(${slot.id}, '${slot.start_time}', '${slot.end_time}', ${slot.price})">
+                        <div class="slot-time">${slot.start_time.slice(0,5)} - ${slot.end_time.slice(0,5)}</div>
+                        <div class="slot-price">₹${slot.price}</div>
+                    </div>
+                `;
+            }).join('');
+            slotsGrid.innerHTML = html || '<p>All slots booked for this date.</p>';
+        }
+
+        function openPaymentModal(slotId, start, end, price) {
+            if (!user) {
+                alert('Please login to book a slot.');
+                window.location.href = 'login.html';
+                return;
+            }
+            selectedSlot = { id: slotId, start, end, price };
+            
+            const modal = document.getElementById('payment-modal');
+            const guestDetails = document.getElementById('guest-details');
+            const totalAmountSpan = document.getElementById('total-amount');
+            const payAmountInput = document.getElementById('pay-amount');
+
+            totalAmountSpan.textContent = price;
+            payAmountInput.max = price;
+            payAmountInput.value = price; // Default to full payment
+
+            if (user) {
+                guestDetails.classList.add('hidden');
+            } else {
+                guestDetails.classList.remove('hidden');
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        document.getElementById('pay-btn').addEventListener('click', processPayment);
+
+        async function processPayment() {
+            const payBtn = document.getElementById('pay-btn');
+            const payAmount = parseFloat(document.getElementById('pay-amount').value);
+            const totalAmount = parseFloat(document.getElementById('total-amount').textContent);
+            
+            // Validate Guest Details
+            let customerName, customerMobile;
+            
+            if (user) {
+                customerName = user.name;
+                customerMobile = user.mobile;
+            } else {
+                alert('Please login to proceed with booking.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            if (isNaN(payAmount) || payAmount <= 0 || payAmount > totalAmount) {
+                alert("Please enter a valid amount.");
+                return;
+            }
+
+            // Simulate Processing
+            payBtn.textContent = "Processing...";
+            payBtn.disabled = true;
+            await new Promise(r => setTimeout(r, 1500));
+
+            // Create Booking Object
+            const data = getMockData();
+            const date = document.getElementById('booking-date').value;
+            
+            const newBooking = {
+                id: Date.now(),
+                user_id: user ? user.id : 'guest_' + Date.now(),
+                user_name: customerName,
+                user_mobile: customerMobile,
+                sport_name: selectedSport.name,
+                booking_date: date,
+                start_time: selectedSlot.start,
+                end_time: selectedSlot.end,
+                price: totalAmount,
+                paid_amount: payAmount,
+                transaction_id: `MOCK_TXN_${Date.now()}`,
+                status: 'Confirmed'
+            };
+
+            data.bookings.push(newBooking);
+            saveMockData(data);
+            
+            currentBooking = newBooking;
+
+            // Close Payment Modal
+            document.getElementById('payment-modal').classList.add('hidden');
+            payBtn.textContent = "Pay Now";
+            payBtn.disabled = false;
+
+            // Generate Bill and Show Success
+            generateBill(newBooking);
+        }
+
+        function generateBill(booking) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 600;
+            canvas.height = 400;
+            const ctx = canvas.getContext('2d');
+
+            // Background
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, 600, 400);
+            
+            // Border
+            ctx.strokeStyle = "#4169E1";
+            ctx.lineWidth = 10;
+            ctx.strokeRect(0, 0, 600, 400);
+
+            // Header
+            ctx.fillStyle = "#4169E1";
+            ctx.font = "bold 30px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("SPORTS ACADEMY", 300, 50);
+            
+            ctx.fillStyle = "#333";
+            ctx.font = "20px Arial";
+            ctx.fillText("Booking Receipt", 300, 80);
+
+            // Content
+            ctx.textAlign = "left";
+            ctx.font = "18px Arial";
+            const startX = 50;
+            let startY = 130;
+            const lineHeight = 35;
+
+            ctx.fillText(`Booking ID: ${booking.id}`, startX, startY);
+            startY += lineHeight;
+            ctx.fillText(`Customer: ${booking.user_name}`, startX, startY);
+            startY += lineHeight;
+            ctx.fillText(`Sport: ${booking.sport_name}`, startX, startY);
+            startY += lineHeight;
+            ctx.fillText(`Date: ${booking.booking_date}`, startX, startY);
+            startY += lineHeight;
+            ctx.fillText(`Time: ${booking.start_time} - ${booking.end_time}`, startX, startY);
+            startY += lineHeight;
+            ctx.fillText(`Total Amount: ₹${booking.price}`, startX, startY);
+            startY += lineHeight;
+            ctx.fillStyle = "green";
+            ctx.fillText(`Paid Amount: ₹${booking.paid_amount}`, startX, startY);
+
+            // Footer
+            ctx.fillStyle = "#888";
+            ctx.font = "italic 14px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText("Thank you for booking with us!", 300, 370);
+
+            // Convert to Image
+            const dataUrl = canvas.toDataURL("image/png");
+            const billImage = document.getElementById('bill-image');
+            const downloadLink = document.getElementById('download-bill');
+            
+            billImage.src = dataUrl;
+            downloadLink.href = dataUrl;
+            lastReceiptDetails = { booking, image: dataUrl, createdAt: Date.now() };
+            try { localStorage.setItem('lastReceiptDetails', JSON.stringify(lastReceiptDetails)); } catch (e) {}
+            
+            // Show Modal
+            document.getElementById('bill-modal').classList.remove('hidden');
+        }
+
+        function sendWhatsAppNotification(mobile, booking) {
+            const total = booking.price;
+            const paid = booking.paid_amount;
+            const balance = (total - paid);
+            const message =
+`*Sports Academy - Booking Confirmation*
+ -------------------------------- 
+ Customer: ${booking.user_name}
+ Transaction ID: ${booking.transaction_id || booking.id}
+ Booking Date: ${booking.booking_date}
+ Slot Time: ${booking.start_time} - ${booking.end_time}
+ Total Price: $${total}
+ Advance Paid: $${paid}
+ Balance Due: $${balance.toFixed(2)}
+ -------------------------------- 
+ Thank you for choosing Sports Academy!`;
+            const waUrl = `https://wa.me/${mobile}?text=${encodeURIComponent(message)}`;
+            window.open(waUrl, '_blank');
+        }
+
+        function resendWhatsApp() {
+            let details = currentBooking ? { booking: currentBooking } : null;
+            if (!details) {
+                try { details = JSON.parse(localStorage.getItem('lastReceiptDetails')); } catch (e) { details = null; }
+            }
+            if (!details || !details.booking) {
+                alert('Receipt details expired. Please re-book.');
+                return;
+            }
+            const booking = details.booking;
+            let mobile = user ? user.mobile : null;
+            if (!mobile || !/^\d{10}$/.test(mobile)) {
+                const guestMobileEl = document.getElementById('guest-mobile');
+                mobile = booking.user_mobile || (guestMobileEl ? guestMobileEl.value : '');
+            }
+            if (!mobile || !/^\d{10}$/.test(mobile)) {
+                alert('Please provide a valid 10-digit mobile number.');
+                return;
+            }
+            sendWhatsAppNotification(mobile, booking);
+        }
+
+        function loadUserBookings() {
+            const data = getMockData();
+            const list = document.getElementById('bookings-list');
+            
+            // If guest, show nothing or check local session if we implemented that (skipping for now)
+            if (!user) {
+                list.innerHTML = '<div class="card" style="grid-column: 1/-1; text-align:center;"><p>Login to view your booking history.</p></div>';
+                return;
+            }
+
+            const month = document.getElementById('cust-month-filter').value;
+            let myBookings = data.bookings.filter(b => b.user_id === user.id);
+            if (month) {
+                myBookings = myBookings.filter(b => (b.booking_date || '').startsWith(month));
+            }
+            
+            if (myBookings.length === 0) {
+                list.innerHTML = '<div class="card" style="grid-column: 1/-1; text-align:center;"><p>No bookings yet.</p></div>';
+                return;
+            }
+
+            myBookings.sort((a,b) => b.id - a.id);
+
+            list.innerHTML = myBookings.map(b => `
+                <div class="card sport-card">
+                    <h4 style="color: var(--primary-color); margin-top:0;">${b.sport_name}</h4>
+                    <p><b>Date:</b> ${b.booking_date}</p>
+                    <p><b>Time:</b> ${b.start_time} - ${b.end_time}</p>
+                    <p><b>Paid:</b> ₹${b.paid_amount || b.price}</p>
+                    <div style="margin-top:1rem;">
+                        <span class="badge badge-success" style="background: #10b981; color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.85rem;">Confirmed</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+        document.getElementById('cust-month-filter').addEventListener('change', loadUserBookings);
+    </script> 
+</body> 
+</html>
